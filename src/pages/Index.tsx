@@ -1,5 +1,5 @@
 import { Navigation } from "@/components/Navigation";
-import { LandingPage } from "./LandingPage";
+import LandingPage from "./LandingPage";
 
 const Index = () => {
   return (

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,24 +7,66 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Navigation } from "@/components/Navigation";
 import { SkillTag } from "@/components/SkillTag";
-import { currentUser, allSkills } from "@/data/mockData";
+import { useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/hooks/useProfile";
 import { Plus, Edit2, Save, User } from "lucide-react";
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState(currentUser);
+  const [localProfile, setLocalProfile] = useState({
+    full_name: "",
+    bio: "",
+    teachSkills: [] as string[],
+    learnSkills: [] as string[]
+  });
   const [newSkill, setNewSkill] = useState("");
   const [skillType, setSkillType] = useState<"teach" | "learn">("teach");
+  
+  const { user, loading: authLoading } = useAuth();
+  const { profile, loading, updateProfile } = useProfile();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/');
+    }
+  }, [user, authLoading, navigate]);
+
+  useEffect(() => {
+    if (profile) {
+      setLocalProfile({
+        full_name: profile.full_name || "",
+        bio: profile.bio || "",
+        teachSkills: [...profile.teachSkills],
+        learnSkills: [...profile.learnSkills]
+      });
+    }
+  }, [profile]);
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="max-w-4xl mx-auto px-4 py-8 text-center">
+          <p className="text-muted-foreground">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
 
   const addSkill = () => {
     if (newSkill.trim()) {
-      if (skillType === "teach" && !profile.teachSkills.includes(newSkill)) {
-        setProfile(prev => ({
+      if (skillType === "teach" && !localProfile.teachSkills.includes(newSkill)) {
+        setLocalProfile(prev => ({
           ...prev,
           teachSkills: [...prev.teachSkills, newSkill.trim()]
         }));
-      } else if (skillType === "learn" && !profile.learnSkills.includes(newSkill)) {
-        setProfile(prev => ({
+      } else if (skillType === "learn" && !localProfile.learnSkills.includes(newSkill)) {
+        setLocalProfile(prev => ({
           ...prev,
           learnSkills: [...prev.learnSkills, newSkill.trim()]
         }));
@@ -33,16 +76,16 @@ export default function Profile() {
   };
 
   const removeSkill = (skill: string, type: "teach" | "learn") => {
-    setProfile(prev => ({
+    setLocalProfile(prev => ({
       ...prev,
       [type === "teach" ? "teachSkills" : "learnSkills"]: 
         prev[type === "teach" ? "teachSkills" : "learnSkills"].filter(s => s !== skill)
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    await updateProfile(localProfile);
     setIsEditing(false);
-    // In a real app, this would save to the backend
   };
 
   return (
@@ -89,12 +132,12 @@ export default function Profile() {
                   {isEditing ? (
                     <Input
                       id="name"
-                      value={profile.name}
-                      onChange={(e) => setProfile(prev => ({...prev, name: e.target.value}))}
+                      value={localProfile.full_name}
+                      onChange={(e) => setLocalProfile(prev => ({...prev, full_name: e.target.value}))}
                       className="mt-1"
                     />
                   ) : (
-                    <p className="text-lg font-medium mt-1">{profile.name}</p>
+                    <p className="text-lg font-medium mt-1">{localProfile.full_name || 'No name set'}</p>
                   )}
                 </div>
                 
@@ -103,13 +146,13 @@ export default function Profile() {
                   {isEditing ? (
                     <Textarea
                       id="bio"
-                      value={profile.bio}
-                      onChange={(e) => setProfile(prev => ({...prev, bio: e.target.value}))}
+                      value={localProfile.bio}
+                      onChange={(e) => setLocalProfile(prev => ({...prev, bio: e.target.value}))}
                       className="mt-1 min-h-[100px]"
                       placeholder="Tell others about yourself..."
                     />
                   ) : (
-                    <p className="text-muted-foreground mt-1">{profile.bio}</p>
+                    <p className="text-muted-foreground mt-1">{localProfile.bio || 'No bio yet'}</p>
                   )}
                 </div>
               </div>
@@ -123,7 +166,7 @@ export default function Profile() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2 mb-4">
-                {profile.teachSkills.map((skill) => (
+                {localProfile.teachSkills.map((skill) => (
                   <SkillTag
                     key={skill}
                     skill={skill}
@@ -175,7 +218,7 @@ export default function Profile() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2 mb-4">
-                {profile.learnSkills.map((skill) => (
+                {localProfile.learnSkills.map((skill) => (
                   <SkillTag
                     key={skill}
                     skill={skill}

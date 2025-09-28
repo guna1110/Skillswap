@@ -172,7 +172,17 @@ export default function Search() {
         {filteredUsers.length > 0 ? (
           <div className="grid lg:grid-cols-2 gap-6">
             {filteredUsers.map((user) => (
-              <ProfileCard key={user.id} profile={user} />
+              <ProfileCard
+                key={user.id}
+                user={{
+                  id: user.id,
+                  name: user.name,
+                  bio: user.bio,
+                  teachSkills: user.teachSkills,
+                  learnSkills: user.learnSkills,
+                  avatar: user.profilePicture
+                }}
+              />
             ))}
           </div>
         ) : (

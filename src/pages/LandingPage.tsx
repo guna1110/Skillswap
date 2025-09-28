@@ -1,12 +1,39 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Users, BookOpen, Heart, Star, User } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Navigation } from "@/components/Navigation";
+import { AuthModal } from "@/components/AuthModal";
+import { useAuth } from "@/contexts/AuthContext";
 import heroImage from "@/assets/hero-image.jpg";
 
-export function LandingPage() {
+export default function LandingPage() {
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user && !loading) {
+      navigate('/profile');
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Heart className="w-12 h-12 text-primary mx-auto mb-4 animate-pulse" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen">
+      <Navigation />
+      
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-background to-card-accent py-20 px-4">
         <div className="max-w-7xl mx-auto">
@@ -26,16 +53,20 @@ export function LandingPage() {
               </div>
               
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button variant="hero" size="lg" asChild>
-                  <Link to="/signup">
-                    Get Started
-                    <ArrowRight className="w-5 h-5" />
-                  </Link>
+                <Button 
+                  variant="hero" 
+                  size="lg" 
+                  onClick={() => setAuthModalOpen(true)}
+                >
+                  Get Started
+                  <ArrowRight className="w-5 h-5" />
                 </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <Link to="/login">
-                    Sign In
-                  </Link>
+                <Button 
+                  variant="outline" 
+                  size="lg" 
+                  onClick={() => setAuthModalOpen(true)}
+                >
+                  Sign In
                 </Button>
               </div>
             </div>
@@ -138,14 +169,18 @@ export function LandingPage() {
             Join our community of passionate learners and teachers. 
             Your next favorite skill is just a swap away.
           </p>
-          <Button variant="hero" size="lg" asChild>
-            <Link to="/signup">
-              Join Skill Swap Today
-              <ArrowRight className="w-5 h-5" />
-            </Link>
+          <Button 
+            variant="hero" 
+            size="lg" 
+            onClick={() => setAuthModalOpen(true)}
+          >
+            Join Skill Swap Today
+            <ArrowRight className="w-5 h-5" />
           </Button>
         </div>
       </section>
+      
+      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
     </div>
   );
 }

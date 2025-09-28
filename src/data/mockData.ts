@@ -1,4 +1,4 @@
-import { UserProfile } from "@/components/ProfileCard";
+import { UserProfile } from "@/hooks/useProfile";
 
 export const mockUsers: UserProfile[] = [
   {
