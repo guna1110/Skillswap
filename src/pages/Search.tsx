@@ -18,8 +18,8 @@ export default function Search() {
       // Text search in name, bio, or skills
       const searchLower = searchQuery.toLowerCase();
       const matchesSearch = !searchQuery || 
-        user.name.toLowerCase().includes(searchLower) ||
-        user.bio.toLowerCase().includes(searchLower) ||
+        user.full_name?.toLowerCase().includes(searchLower) ||
+        user.bio?.toLowerCase().includes(searchLower) ||
         user.teachSkills.some(skill => skill.toLowerCase().includes(searchLower)) ||
         user.learnSkills.some(skill => skill.toLowerCase().includes(searchLower));
 
@@ -174,14 +174,7 @@ export default function Search() {
             {filteredUsers.map((user) => (
               <ProfileCard
                 key={user.id}
-                user={{
-                  id: user.id,
-                  name: user.name,
-                  bio: user.bio,
-                  teachSkills: user.teachSkills,
-                  learnSkills: user.learnSkills,
-                  avatar: user.profilePicture
-                }}
+                user={user}
               />
             ))}
           </div>

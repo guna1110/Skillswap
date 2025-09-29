@@ -3,43 +3,49 @@ import { UserProfile } from "@/hooks/useProfile";
 export const mockUsers: UserProfile[] = [
   {
     id: "1",
-    name: "Sarah Chen",
+    full_name: "Sarah Chen",
     bio: "Passionate about sharing knowledge and learning new things. Love connecting with creative minds!",
+    avatar_url: null,
     teachSkills: ["JavaScript", "React", "UI/UX Design", "Photography"],
     learnSkills: ["Spanish", "Guitar", "Cooking", "Watercolor Painting"]
   },
   {
     id: "2", 
-    name: "Marcus Johnson",
+    full_name: "Marcus Johnson",
     bio: "Professional chef turned coding enthusiast. Always excited to teach cooking and learn tech skills.",
+    avatar_url: null,
     teachSkills: ["Cooking", "French Cuisine", "Baking", "Food Photography"],
     learnSkills: ["Python", "Machine Learning", "JavaScript", "Digital Marketing"]
   },
   {
     id: "3",
-    name: "Elena Rodriguez", 
+    full_name: "Elena Rodriguez", 
     bio: "Language lover and guitar teacher. Enjoy helping others discover the joy of music and languages.",
+    avatar_url: null,
     teachSkills: ["Spanish", "Guitar", "Flamenco", "Translation"],
     learnSkills: ["React", "UI/UX Design", "Photography", "Yoga"]
   },
   {
     id: "4",
-    name: "David Kim",
+    full_name: "David Kim",
     bio: "Marketing professional with a creative side. Love teaching digital skills and learning hands-on crafts.",
+    avatar_url: null,
     teachSkills: ["Digital Marketing", "Content Writing", "Social Media", "SEO"],
     learnSkills: ["Watercolor Painting", "Cooking", "Woodworking", "Photography"]
   },
   {
     id: "5",
-    name: "Lisa Park",
+    full_name: "Lisa Park",
     bio: "Yoga instructor and wellness enthusiast. Passionate about mindful living and continuous learning.",
+    avatar_url: null,
     teachSkills: ["Yoga", "Meditation", "Wellness Coaching", "Healthy Cooking"],
     learnSkills: ["French Cuisine", "Guitar", "Digital Marketing", "Photography"]
   },
   {
     id: "6",
-    name: "Ahmed Hassan",
+    full_name: "Ahmed Hassan",
     bio: "Software engineer who loves teaching programming. Always looking to expand my creative horizons.",
+    avatar_url: null,
     teachSkills: ["Python", "Machine Learning", "Data Analysis", "Algorithm Design"],
     learnSkills: ["Arabic Calligraphy", "Cooking", "Guitar", "Watercolor Painting"]
   }
@@ -47,8 +53,9 @@ export const mockUsers: UserProfile[] = [
 
 export const currentUser: UserProfile = {
   id: "current",
-  name: "Alex Thompson",
+  full_name: "Alex Thompson",
   bio: "Full-stack developer passionate about learning and teaching. Love connecting with fellow creators!",
+  avatar_url: null,
   teachSkills: ["JavaScript", "React", "Node.js", "Photography"],
   learnSkills: ["Spanish", "Guitar", "Cooking", "Yoga"]
 };

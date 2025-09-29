@@ -59,11 +59,11 @@ export default function Matches() {
                 key={match.id}
                 user={{
                   id: match.id,
-                  name: match.full_name || 'Anonymous User',
+                  full_name: match.full_name || 'Anonymous User',
                   bio: match.bio || '',
                   teachSkills: match.teachSkills,
                   learnSkills: match.learnSkills,
-                  avatar: match.avatar_url || undefined
+                  avatar_url: match.avatar_url || null
                 }}
                 showMatches={true}
                 matchedSkills={{

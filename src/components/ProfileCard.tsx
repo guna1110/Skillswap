@@ -6,11 +6,11 @@ import { MessageCircle, User } from "lucide-react";
 interface ProfileCardProps {
   user: {
     id: string;
-    name: string;
-    bio: string;
+    full_name: string | null;
+    bio: string | null;
     teachSkills: string[];
     learnSkills: string[];
-    avatar?: string;
+    avatar_url?: string | null;
   };
   showMatches?: boolean;
   matchedSkills?: {
@@ -20,17 +20,17 @@ interface ProfileCardProps {
 }
 
 export function ProfileCard({ user, showMatches, matchedSkills }: ProfileCardProps) {
-  const { name, bio, avatar, teachSkills, learnSkills } = user;
+  const { full_name, bio, avatar_url, teachSkills, learnSkills } = user;
 
   return (
     <Card className="bg-card border-primary/10 hover:shadow-lg transition-all duration-300 hover:border-primary/20">
       <CardContent className="p-6">
         <div className="flex items-start gap-4">
           <div className="w-16 h-16 bg-card-accent rounded-full flex items-center justify-center border-2 border-primary/20">
-            {avatar ? (
+            {avatar_url ? (
               <img 
-                src={avatar} 
-                alt={name}
+                src={avatar_url} 
+                alt={full_name || 'User'}
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (
@@ -39,7 +39,7 @@ export function ProfileCard({ user, showMatches, matchedSkills }: ProfileCardPro
           </div>
           
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-lg text-foreground mb-1">{name}</h3>
+            <h3 className="font-semibold text-lg text-foreground mb-1">{full_name}</h3>
             <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{bio}</p>
             
             <div className="space-y-3">
