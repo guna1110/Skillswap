@@ -46,27 +46,25 @@ export function useMatches() {
         return
       }
 
-      // Find potential matches
+      // Find potential matches using separate queries
       const { data: allUsers, error: usersError } = await supabase
         .from('profiles')
-        .select(`
-          id,
-          full_name,
-          bio,
-          avatar_url,
-          user_skills (
-            skill_name,
-            skill_type
-          )
-        `)
+        .select('id, full_name, bio, avatar_url')
         .neq('id', user.id)
 
       if (usersError) throw usersError
 
+      // Get all user skills
+      const { data: allUserSkills, error: skillsError } = await supabase
+        .from('user_skills')
+        .select('user_id, skill_name, skill_type')
+
+      if (skillsError) throw skillsError
+
       const matchedUsers: MatchedUser[] = []
 
       allUsers?.forEach(otherUser => {
-        const otherUserSkills = otherUser.user_skills || []
+        const otherUserSkills = allUserSkills?.filter(skill => skill.user_id === otherUser.id) || []
         const theirTeachSkills = otherUserSkills.filter(s => s.skill_type === 'teach').map(s => s.skill_name)
         const theirLearnSkills = otherUserSkills.filter(s => s.skill_type === 'learn').map(s => s.skill_name)
 
