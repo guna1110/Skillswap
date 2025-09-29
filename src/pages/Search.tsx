@@ -1,20 +1,48 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { ProfileCard } from "@/components/ProfileCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { mockUsers, allSkills } from "@/data/mockData";
-import { Search as SearchIcon, Filter, Users, BookOpen } from "lucide-react";
+import { useSearch } from "@/hooks/useSearch";
+import { useAuth } from "@/contexts/AuthContext";
+import { Search as SearchIcon, Filter, Users, BookOpen, Heart } from "lucide-react";
 
 export default function Search() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<"all" | "teach" | "learn">("all");
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  
+  const { user, loading: authLoading } = useAuth();
+  const { users, loading, allSkills } = useSearch();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/');
+    }
+  }, [user, authLoading, navigate]);
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
+          <Heart className="w-12 h-12 text-primary mx-auto mb-4 animate-pulse" />
+          <p className="text-muted-foreground">Loading people...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
 
   const filteredUsers = useMemo(() => {
-    return mockUsers.filter(user => {
+    return users.filter(user => {
       // Text search in name, bio, or skills
       const searchLower = searchQuery.toLowerCase();
       const matchesSearch = !searchQuery || 
@@ -43,7 +71,7 @@ export default function Search() {
 
       return matchesSearch && matchesFilter && matchesSelectedSkills;
     });
-  }, [searchQuery, selectedFilter, selectedSkills]);
+  }, [searchQuery, selectedFilter, selectedSkills, users]);
 
   const toggleSkill = (skill: string) => {
     setSelectedSkills(prev => 
@@ -125,21 +153,23 @@ export default function Search() {
               </div>
 
               {/* Popular Skills Filter */}
-              <div>
-                <h3 className="text-sm font-medium text-foreground mb-3">Popular Skills</h3>
-                <div className="flex flex-wrap gap-2">
-                  {allSkills.slice(0, 12).map((skill) => (
-                    <Badge
-                      key={skill}
-                      variant={selectedSkills.includes(skill) ? "default" : "outline"}
-                      className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-                      onClick={() => toggleSkill(skill)}
-                    >
-                      {skill}
-                    </Badge>
-                  ))}
+              {allSkills.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-foreground mb-3">Popular Skills</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {allSkills.slice(0, 12).map((skill) => (
+                      <Badge
+                        key={skill}
+                        variant={selectedSkills.includes(skill) ? "default" : "outline"}
+                        className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                        onClick={() => toggleSkill(skill)}
+                      >
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {selectedSkills.length > 0 && (
                 <div>
@@ -183,14 +213,19 @@ export default function Search() {
             <CardContent>
               <SearchIcon className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-foreground mb-2">
-                No results found
+                {users.length === 0 ? "No users found" : "No results found"}
               </h3>
               <p className="text-muted-foreground mb-4">
-                Try adjusting your search terms or filters to find more people.
+                {users.length === 0 
+                  ? "Be the first to create a profile and add your skills!" 
+                  : "Try adjusting your search terms or filters to find more people."
+                }
               </p>
-              <Button variant="outline" onClick={clearFilters}>
-                Clear All Filters
-              </Button>
+              {users.length > 0 && (
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear All Filters
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}
