@@ -19,28 +19,8 @@ export default function Search() {
   const { users, loading, allSkills } = useSearch();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate('/');
-    }
-  }, [user, authLoading, navigate]);
-
-  if (authLoading || loading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
-          <Heart className="w-12 h-12 text-primary mx-auto mb-4 animate-pulse" />
-          <p className="text-muted-foreground">Loading people...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
-
+  // Move useMemo BEFORE any conditional returns
+  // Move useMemo BEFORE any conditional returns
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
       // Text search in name, bio, or skills
@@ -86,6 +66,29 @@ export default function Search() {
     setSelectedFilter("all");
     setSelectedSkills([]);
   };
+
+  // NOW handle redirects and loading states AFTER all hooks
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/');
+    }
+  }, [user, authLoading, navigate]);
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
+          <Heart className="w-12 h-12 text-primary mx-auto mb-4 animate-pulse" />
+          <p className="text-muted-foreground">Loading people...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background">
