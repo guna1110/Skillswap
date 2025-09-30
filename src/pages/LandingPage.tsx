@@ -40,9 +40,6 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div className="space-y-4">
-                <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                  Skill Swap
-                </h1>
                 <p className="text-2xl lg:text-3xl text-primary font-medium">
                   "Teach what you know. Learn what you love."
                 </p>

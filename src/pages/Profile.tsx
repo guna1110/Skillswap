@@ -19,8 +19,8 @@ export default function Profile() {
     teachSkills: [] as string[],
     learnSkills: [] as string[]
   });
-  const [newSkill, setNewSkill] = useState("");
-  const [skillType, setSkillType] = useState<"teach" | "learn">("teach");
+  const [newTeachSkill, setNewTeachSkill] = useState("");
+  const [newLearnSkill, setNewLearnSkill] = useState("");
   
   const { user, loading: authLoading } = useAuth();
   const { profile, loading, updateProfile } = useProfile();
@@ -58,20 +58,23 @@ export default function Profile() {
     return null;
   }
 
-  const addSkill = () => {
-    if (newSkill.trim()) {
-      if (skillType === "teach" && !localProfile.teachSkills.includes(newSkill)) {
-        setLocalProfile(prev => ({
-          ...prev,
-          teachSkills: [...prev.teachSkills, newSkill.trim()]
-        }));
-      } else if (skillType === "learn" && !localProfile.learnSkills.includes(newSkill)) {
-        setLocalProfile(prev => ({
-          ...prev,
-          learnSkills: [...prev.learnSkills, newSkill.trim()]
-        }));
-      }
-      setNewSkill("");
+  const addTeachSkill = () => {
+    if (newTeachSkill.trim() && !localProfile.teachSkills.includes(newTeachSkill.trim())) {
+      setLocalProfile(prev => ({
+        ...prev,
+        teachSkills: [...prev.teachSkills, newTeachSkill.trim()]
+      }));
+      setNewTeachSkill("");
+    }
+  };
+
+  const addLearnSkill = () => {
+    if (newLearnSkill.trim() && !localProfile.learnSkills.includes(newLearnSkill.trim())) {
+      setLocalProfile(prev => ({
+        ...prev,
+        learnSkills: [...prev.learnSkills, newLearnSkill.trim()]
+      }));
+      setNewLearnSkill("");
     }
   };
 
@@ -183,12 +186,11 @@ export default function Profile() {
                     <Label htmlFor="new-teach-skill">Add Teaching Skill</Label>
                     <Input
                       id="new-teach-skill"
-                      value={newSkill}
-                      onChange={(e) => setNewSkill(e.target.value)}
+                      value={newTeachSkill}
+                      onChange={(e) => setNewTeachSkill(e.target.value)}
                       onKeyPress={(e) => {
                         if (e.key === 'Enter') {
-                          setSkillType("teach");
-                          addSkill();
+                          addTeachSkill();
                         }
                       }}
                       placeholder="e.g., JavaScript, Photography, Cooking..."
@@ -196,10 +198,7 @@ export default function Profile() {
                     />
                   </div>
                   <Button 
-                    onClick={() => {
-                      setSkillType("teach");
-                      addSkill();
-                    }}
+                    onClick={addTeachSkill}
                     variant="outline"
                     size="sm"
                   >
@@ -235,12 +234,11 @@ export default function Profile() {
                     <Label htmlFor="new-learn-skill">Add Learning Interest</Label>
                     <Input
                       id="new-learn-skill"
-                      value={newSkill}
-                      onChange={(e) => setNewSkill(e.target.value)}
+                      value={newLearnSkill}
+                      onChange={(e) => setNewLearnSkill(e.target.value)}
                       onKeyPress={(e) => {
                         if (e.key === 'Enter') {
-                          setSkillType("learn");
-                          addSkill();
+                          addLearnSkill();
                         }
                       }}
                       placeholder="e.g., Spanish, Guitar, Yoga..."
@@ -248,10 +246,7 @@ export default function Profile() {
                     />
                   </div>
                   <Button 
-                    onClick={() => {
-                      setSkillType("learn");
-                      addSkill();
-                    }}
+                    onClick={addLearnSkill}
                     variant="outline"
                     size="sm"
                   >
