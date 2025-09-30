@@ -9,7 +9,6 @@ import Profile from "./pages/Profile";
 import Matches from "./pages/Matches";
 import Search from "./pages/Search";
 import NotFound from "./pages/NotFound";
-import LandingPage from "./pages/LandingPage";
 
 const queryClient = new QueryClient();
 
@@ -21,7 +20,7 @@ const App = () => (
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<Index />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/matches" element={<Matches />} />
             <Route path="/search" element={<Search />} />
