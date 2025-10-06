@@ -1,1 +1,4 @@
 project_id = "hwuepvunwepnsywkhqai"
+
+[functions.match-skills]
+verify_jwt = false

@@ -70,6 +70,8 @@ export default function Matches() {
                   theyTeach: match.matchedSkills.theyTeach,
                   theyLearn: match.matchedSkills.theyLearn
                 }}
+                matchScore={match.matchScore}
+                matchType={match.matchType}
               />
             ))}
           </div>

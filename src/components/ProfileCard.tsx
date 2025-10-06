@@ -17,9 +17,11 @@ interface ProfileCardProps {
     theyTeach: string[];
     theyLearn: string[];
   };
+  matchScore?: number;
+  matchType?: 'perfect' | 'related';
 }
 
-export function ProfileCard({ user, showMatches, matchedSkills }: ProfileCardProps) {
+export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matchType }: ProfileCardProps) {
   const { full_name, bio, avatar_url, teachSkills, learnSkills } = user;
 
   return (
@@ -79,13 +81,22 @@ export function ProfileCard({ user, showMatches, matchedSkills }: ProfileCardPro
         </div>
         
         {showMatches && (
-          <div className="mt-4 pt-4 border-t border-border flex justify-between items-center">
-            <div className="text-sm text-muted-foreground">
-              <span className="text-primary font-medium">Perfect match!</span>
+          <div className="mt-4 pt-4 border-t border-border">
+            <div className="flex justify-between items-center mb-2">
+              <div className="flex items-center gap-2">
+                <div className="text-sm font-medium text-foreground">
+                  {matchType === 'perfect' ? '✨ Perfect Match' : '🔗 Related Skills'}
+                </div>
+                <div className="px-2 py-1 bg-primary/10 rounded-full">
+                  <span className="text-xs font-semibold text-primary">
+                    {matchScore}% Match
+                  </span>
+                </div>
+              </div>
             </div>
-            <Button variant="default" size="sm">
-              <MessageCircle className="w-4 h-4" />
-              Connect
+            <Button variant="default" size="sm" className="w-full">
+              <MessageCircle className="w-4 h-4 mr-2" />
+              Connect & Chat
             </Button>
           </div>
         )}

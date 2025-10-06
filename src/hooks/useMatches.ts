@@ -14,6 +14,8 @@ export interface MatchedUser {
     theyTeach: string[]
     theyLearn: string[]
   }
+  matchScore: number
+  matchType: 'perfect' | 'related'
 }
 
 export function useMatches() {
@@ -63,17 +65,25 @@ export function useMatches() {
 
       const matchedUsers: MatchedUser[] = []
 
-      allUsers?.forEach(otherUser => {
+      // Process each potential match
+      for (const otherUser of allUsers || []) {
         const otherUserSkills = allUserSkills?.filter(skill => skill.user_id === otherUser.id) || []
         const theirTeachSkills = otherUserSkills.filter(s => s.skill_type === 'teach').map(s => s.skill_name)
         const theirLearnSkills = otherUserSkills.filter(s => s.skill_type === 'learn').map(s => s.skill_name)
 
-        // Find mutual skill swaps
-        const theyTeachWhatILearn = theirTeachSkills.filter(skill => myLearnSkills.includes(skill))
-        const theyLearnWhatITeach = theirLearnSkills.filter(skill => myTeachSkills.includes(skill))
+        // Find exact mutual skill swaps
+        const exactTheyTeach = theirTeachSkills.filter(skill => 
+          myLearnSkills.some(mySkill => mySkill.toLowerCase() === skill.toLowerCase())
+        )
+        const exactTheyLearn = theirLearnSkills.filter(skill => 
+          myTeachSkills.some(mySkill => mySkill.toLowerCase() === skill.toLowerCase())
+        )
 
-        // Only include if it's a two-way match
-        if (theyTeachWhatILearn.length > 0 && theyLearnWhatITeach.length > 0) {
+        // Perfect match: both have exact mutual skills
+        if (exactTheyTeach.length > 0 && exactTheyLearn.length > 0) {
+          const matchScore = (exactTheyTeach.length + exactTheyLearn.length) / 
+                           (myLearnSkills.length + myTeachSkills.length) * 100
+          
           matchedUsers.push({
             id: otherUser.id,
             full_name: otherUser.full_name,
@@ -82,13 +92,88 @@ export function useMatches() {
             teachSkills: theirTeachSkills,
             learnSkills: theirLearnSkills,
             matchedSkills: {
-              theyTeach: theyTeachWhatILearn,
-              theyLearn: theyLearnWhatITeach,
+              theyTeach: exactTheyTeach,
+              theyLearn: exactTheyLearn,
             },
+            matchScore: Math.min(Math.round(matchScore), 100),
+            matchType: 'perfect'
           })
-        }
-      })
+        } else {
+          // Check for related skills using AI semantic matching
+          const relatedTheyTeach: string[] = []
+          const relatedTheyLearn: string[] = []
+          let totalSimilarity = 0
+          let comparisonCount = 0
 
+          // Check if they can teach something related to what I want to learn
+          for (const theirSkill of theirTeachSkills) {
+            for (const mySkill of myLearnSkills) {
+              try {
+                const { data: similarityData } = await supabase.functions.invoke('match-skills', {
+                  body: { skill1: theirSkill, skill2: mySkill }
+                })
+                
+                const similarity = similarityData?.similarity || 0
+                if (similarity >= 0.7) {
+                  if (!relatedTheyTeach.includes(theirSkill)) {
+                    relatedTheyTeach.push(theirSkill)
+                  }
+                  totalSimilarity += similarity
+                  comparisonCount++
+                }
+              } catch (error) {
+                console.error('Similarity check failed:', error)
+              }
+            }
+          }
+
+          // Check if they want to learn something related to what I can teach
+          for (const theirSkill of theirLearnSkills) {
+            for (const mySkill of myTeachSkills) {
+              try {
+                const { data: similarityData } = await supabase.functions.invoke('match-skills', {
+                  body: { skill1: theirSkill, skill2: mySkill }
+                })
+                
+                const similarity = similarityData?.similarity || 0
+                if (similarity >= 0.7) {
+                  if (!relatedTheyLearn.includes(theirSkill)) {
+                    relatedTheyLearn.push(theirSkill)
+                  }
+                  totalSimilarity += similarity
+                  comparisonCount++
+                }
+              } catch (error) {
+                console.error('Similarity check failed:', error)
+              }
+            }
+          }
+
+          // If we found related skills in both directions, add as a match
+          if (relatedTheyTeach.length > 0 && relatedTheyLearn.length > 0) {
+            const avgSimilarity = comparisonCount > 0 ? totalSimilarity / comparisonCount : 0
+            const matchScore = Math.round(avgSimilarity * 100)
+
+            matchedUsers.push({
+              id: otherUser.id,
+              full_name: otherUser.full_name,
+              bio: otherUser.bio,
+              avatar_url: otherUser.avatar_url,
+              teachSkills: theirTeachSkills,
+              learnSkills: theirLearnSkills,
+              matchedSkills: {
+                theyTeach: relatedTheyTeach,
+                theyLearn: relatedTheyLearn,
+              },
+              matchScore,
+              matchType: 'related'
+            })
+          }
+        }
+      }
+
+      // Sort by match score (highest first)
+      matchedUsers.sort((a, b) => b.matchScore - a.matchScore)
       setMatches(matchedUsers)
     } catch (error: any) {
       toast({
