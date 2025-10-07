@@ -26,39 +26,32 @@ export function useSearch() {
     }
 
     try {
-      // Get all users except current user
+      // Use secure function that returns only basic profile info for matching
       const { data: allUsers, error: usersError } = await supabase
-        .from('profiles')
-        .select('id, full_name, bio, avatar_url')
-        .neq('id', user.id)
+        .rpc('get_users_for_matching')
 
       if (usersError) throw usersError
-
-      // Get all user skills
-      const { data: allUserSkills, error: skillsError } = await supabase
-        .from('user_skills')
-        .select('user_id, skill_name, skill_type')
-
-      if (skillsError) throw skillsError
 
       // Process users with their skills
       const processedUsers: SearchUser[] = []
       const skillsSet = new Set<string>()
 
-      allUsers?.forEach(user => {
-        const userSkills = allUserSkills?.filter(skill => skill.user_id === user.id) || []
-        const teachSkills = userSkills.filter(s => s.skill_type === 'teach').map(s => s.skill_name)
-        const learnSkills = userSkills.filter(s => s.skill_type === 'learn').map(s => s.skill_name)
+      allUsers?.forEach(userData => {
+        // Skip current user
+        if (userData.id === user.id) return
+
+        const teachSkills = userData.teach_skills || []
+        const learnSkills = userData.learn_skills || []
 
         // Add skills to the skills set
         teachSkills.forEach(skill => skillsSet.add(skill))
         learnSkills.forEach(skill => skillsSet.add(skill))
 
         processedUsers.push({
-          id: user.id,
-          full_name: user.full_name,
-          bio: user.bio,
-          avatar_url: user.avatar_url,
+          id: userData.id,
+          full_name: userData.full_name,
+          bio: null, // Basic profiles don't include bio for privacy
+          avatar_url: null, // Basic profiles don't include avatar for privacy
           teachSkills,
           learnSkills,
         })

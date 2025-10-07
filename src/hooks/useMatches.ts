@@ -48,28 +48,21 @@ export function useMatches() {
         return
       }
 
-      // Find potential matches using separate queries
+      // Use secure function that returns only basic profile info for matching
       const { data: allUsers, error: usersError } = await supabase
-        .from('profiles')
-        .select('id, full_name, bio, avatar_url')
-        .neq('id', user.id)
+        .rpc('get_users_for_matching')
 
       if (usersError) throw usersError
-
-      // Get all user skills
-      const { data: allUserSkills, error: skillsError } = await supabase
-        .from('user_skills')
-        .select('user_id, skill_name, skill_type')
-
-      if (skillsError) throw skillsError
 
       const matchedUsers: MatchedUser[] = []
 
       // Process each potential match
       for (const otherUser of allUsers || []) {
-        const otherUserSkills = allUserSkills?.filter(skill => skill.user_id === otherUser.id) || []
-        const theirTeachSkills = otherUserSkills.filter(s => s.skill_type === 'teach').map(s => s.skill_name)
-        const theirLearnSkills = otherUserSkills.filter(s => s.skill_type === 'learn').map(s => s.skill_name)
+        // Skip current user
+        if (otherUser.id === user.id) continue
+
+        const theirTeachSkills = otherUser.teach_skills || []
+        const theirLearnSkills = otherUser.learn_skills || []
 
         // Find exact mutual skill swaps
         const exactTheyTeach = theirTeachSkills.filter(skill => 
@@ -87,8 +80,8 @@ export function useMatches() {
           matchedUsers.push({
             id: otherUser.id,
             full_name: otherUser.full_name,
-            bio: otherUser.bio,
-            avatar_url: otherUser.avatar_url,
+            bio: null, // Basic profiles don't include bio for privacy
+            avatar_url: null, // Basic profiles don't include avatar for privacy
             teachSkills: theirTeachSkills,
             learnSkills: theirLearnSkills,
             matchedSkills: {
@@ -157,8 +150,8 @@ export function useMatches() {
             matchedUsers.push({
               id: otherUser.id,
               full_name: otherUser.full_name,
-              bio: otherUser.bio,
-              avatar_url: otherUser.avatar_url,
+              bio: null, // Basic profiles don't include bio for privacy
+              avatar_url: null, // Basic profiles don't include avatar for privacy
               teachSkills: theirTeachSkills,
               learnSkills: theirLearnSkills,
               matchedSkills: {

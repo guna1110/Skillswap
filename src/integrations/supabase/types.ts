@@ -172,10 +172,32 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      basic_profiles: {
+        Row: {
+          full_name: string | null
+          id: string | null
+        }
+        Insert: {
+          full_name?: string | null
+          id?: string | null
+        }
+        Update: {
+          full_name?: string | null
+          id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      get_users_for_matching: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          id: string
+          learn_skills: string[]
+          teach_skills: string[]
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
