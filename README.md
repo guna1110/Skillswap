@@ -9,9 +9,9 @@ Prepared: **2026-12-08**. Original project materials whose ownership is establis
 ## Setup and environment
 React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud provides authentication, PostgreSQL and message updates.
 1. Install Bun and run `bun install`.
-2. Supply local `.env` values for `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`. These frontend values are public connection identifiers, not private credentials. Never put service keys or private tokens in VITE variables.
+2. Copy `.env.example` to `.env`; it is prefilled with this SkillSwap Supabase project's URL, publishable key and project ID. These frontend values are public connection identifiers, not private credentials. Never put service keys or private tokens in VITE variables.
 3. Run `bun run dev`. Run `bun test`, `bun run lint` and `bun run build`.
-4. Apply every SQL migration in `drizzle/migrations` to the intended Supabase project in order (0000, 0001, then 0002). GitHub sync does not apply database migrations or deploy functions.
+4. The foundational schema is recorded in `supabase/migrations/20261208000000_skillswap_baseline.sql`; the feature/security migrations are in `drizzle/migrations` (0000, 0001, 0002). These have been applied to the SkillSwap Supabase project `zwlxzdhretfgppjmqrmk`. For a fresh project, apply the baseline first, then the three Drizzle migrations in order. GitHub sync does not deploy functions.
 
 ## Features
 - Email sign-up/sign-in and email-based password recovery with a reset-password screen.
@@ -35,7 +35,7 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Match results retain both exact and curated related two-way exchanges, with exact matches ranked first.
 
 ## Remaining blockers
-- The connected Supabase database already contains the 0000 schema/security changes. Apply 0001 and 0002 to enable pending-request profile visibility and profile-avatar storage. GitHub commits do not apply database changes.
+- Supabase baseline plus migrations 0000, 0001 and 0002 are applied and verified in project `zwlxzdhretfgppjmqrmk`. Auth redirect allow-list and real email delivery still require configuration and live testing.
 - Confirm Supabase Auth redirect allow-list includes the exact app URL and `/reset-password`, and test email delivery and recovery links.
 - No WebRTC signaling, TURN service, remote peer connectivity, recording, adaptive bitrate or reconnection implementation. Video remains unavailable.
 - No typing indicators, push notifications, end-to-end encryption, scheduled message expiry, automated moderation, moderator interface or suspension workflow. Reports store data for owner review only.
@@ -45,7 +45,7 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Run a fresh security scan and complete real two-account authorization, request, chat and mobile tests before public launch.
 
 ## Test checklist
-- [ ] Verify migration 0000 is present; apply migrations 0001 and 0002 to the intended Supabase environment if not already applied.
+- [x] Apply and verify the baseline schema and migrations 0000, 0001 and 0002 in the SkillSwap Supabase project.
 - [ ] Register two dedicated test accounts; confirm email and profile creation.
 - [ ] Test password recovery email, redirect, and password update.
 - [ ] Test request → inbox → accept/decline using two separate browsers.
