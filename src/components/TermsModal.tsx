@@ -39,10 +39,10 @@ export function TermsModal({ open, onAccept, onClose }: TermsModalProps) {
       if (error) throw error;
 
       onAccept();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An unexpected error occurred.',
         variant: "destructive",
       });
     } finally {
