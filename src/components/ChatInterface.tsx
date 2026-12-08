@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Send, Phone, AlertCircle } from 'lucide-react';
+import { Send, Phone, AlertCircle, Ban } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
 interface ChatInterfaceProps { open:boolean; onClose:()=>void; partnerId:string; partnerName:string; partnerSkills:{teach:string[];learn:string[]}; onVideoCall:()=>void; }
@@ -21,6 +21,9 @@ export function ChatInterface({open,onClose,partnerId,partnerName,partnerSkills,
  const [reason,setReason]=useState('');
  const [reporting,setReporting]=useState(false);
  const [reportStatus,setReportStatus]=useState('');
+ const [blockOpen,setBlockOpen]=useState(false);
+ const [blocking,setBlocking]=useState(false);
+ const [blockStatus,setBlockStatus]=useState('');
  const scrollRef=useRef<HTMLDivElement>(null);
  const fetchMessages=useCallback(async () => {
   if(!user) return;
@@ -52,6 +55,17 @@ export function ChatInterface({open,onClose,partnerId,partnerName,partnerSkills,
   } catch(err) {setError(err instanceof Error?err.message:'Message not sent. Your draft has been kept.');}
   finally{setSending(false);}
  };
+ const blockPartner=async () => {
+  if(!user || blocking) return;
+  setBlocking(true);setBlockStatus('');
+  const {data,error}=await supabase.from('connections').update({status:'blocked'})
+   .or(`and(requester_id.eq.${user.id},recipient_id.eq.${partnerId}),and(requester_id.eq.${partnerId},recipient_id.eq.${user.id})`)
+   .eq('status','accepted').select('id').maybeSingle();
+  setBlocking(false);
+  if(error || !data) {setBlockStatus(error?.message || 'Could not block this user. Please retry.');return;}
+  setBlockOpen(false);
+  onClose();
+ };
  const report=async () => {
   if(!user || reason.trim().length<5 || reporting) return;
   setReporting(true);setReportStatus('');
@@ -64,7 +78,7 @@ export function ChatInterface({open,onClose,partnerId,partnerName,partnerSkills,
   <DialogHeader className="px-6 pt-5 pr-12 border-b pb-4 shrink-0">
    <DialogTitle className="break-words">{partnerName}</DialogTitle>
    <DialogDescription>Teaching: {partnerSkills.teach.join(', ')} · Learning: {partnerSkills.learn.join(', ')}</DialogDescription>
-   <div className="flex items-center gap-2 flex-wrap"><span role="status" className="text-xs text-muted-foreground">{status}</span><Button variant="outline" size="icon" aria-label="Video call availability" title="Video call availability" onClick={onVideoCall}><Phone/></Button><Button variant="outline" size="icon" aria-label="Report user" title="Report user" onClick={()=>setReportOpen(true)}><AlertCircle/></Button></div>
+   <div className="flex items-center gap-2 flex-wrap"><span role="status" className="text-xs text-muted-foreground">{status}</span><Button variant="outline" size="icon" aria-label="Video call availability" title="Video call availability" onClick={onVideoCall}><Phone/></Button><Button variant="outline" size="icon" aria-label="Report user" title="Report user" onClick={()=>setReportOpen(true)}><AlertCircle/></Button><Button variant="outline" size="icon" aria-label="Block user" title="Block user" onClick={()=>{setBlockStatus("");setBlockOpen(true);}}><Ban/></Button></div>
    <p className="text-xs text-muted-foreground">Messages are stored on the service, not end-to-end encrypted. Avoid sensitive information.</p>
   </DialogHeader>
   <ScrollArea className="flex-1 min-h-0 px-6 py-4"><div aria-live="polite" className="space-y-3">
@@ -72,6 +86,7 @@ export function ChatInterface({open,onClose,partnerId,partnerName,partnerSkills,
    <div ref={scrollRef}/></div></ScrollArea>
   <div className="p-4 border-t shrink-0">{error&&<p role="alert" className="text-sm text-foreground mb-2">{error} <Button variant="link" onClick={()=>void fetchMessages()}>Retry</Button></p>}<form className="flex gap-2" onSubmit={e=>{e.preventDefault();void sendMessage();}}><Input aria-label="Message" maxLength={2000} value={newMessage} onChange={e=>setNewMessage(e.target.value)} disabled={sending||loading} placeholder="Type a message…" className="min-w-0"/><Button type="submit" aria-label="Send message" title="Send message" disabled={sending||loading||!newMessage.trim()}><Send/></Button></form></div>
  </DialogContent></Dialog>
+ <Dialog open={blockOpen} onOpenChange={setBlockOpen}><DialogContent><DialogHeader><DialogTitle>Block {partnerName}?</DialogTitle><DialogDescription>Blocking ends this connection and prevents further messages. You can contact support if you need help later.</DialogDescription></DialogHeader>{blockStatus&&<p role="alert" className="text-sm text-destructive">{blockStatus}</p>}<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setBlockOpen(false)} disabled={blocking}>Cancel</Button><Button variant="destructive" onClick={()=>void blockPartner()} disabled={blocking}>{blocking?'Blocking…':'Block user'}</Button></div></DialogContent></Dialog>
  <Dialog open={reportOpen} onOpenChange={setReportOpen}><DialogContent><DialogHeader><DialogTitle>Report user</DialogTitle><DialogDescription>Describe the inappropriate behavior. Reports require review by the owner.</DialogDescription></DialogHeader><Input aria-label="Report reason" value={reason} maxLength={1000} onChange={e=>setReason(e.target.value)}/>{reportStatus&&<p role="alert">{reportStatus}</p>}<Button disabled={reporting||reason.trim().length<5} onClick={()=>void report()}>{reporting?'Submitting…':'Submit report'}</Button></DialogContent></Dialog>
  </>;
 }
