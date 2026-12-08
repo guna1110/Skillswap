@@ -10,6 +10,7 @@ import { SkillTag } from "@/components/SkillTag";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { Plus, Edit2, Save, User } from "lucide-react";
 
 export default function Profile() {
@@ -23,6 +24,8 @@ export default function Profile() {
   });
   const [newTeachSkill, setNewTeachSkill] = useState("");
   const [newLearnSkill, setNewLearnSkill] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
   
   const { user, loading: authLoading } = useAuth();
   const { profile, loading, saving, error, refetch, updateProfile } = useProfile();
@@ -89,6 +92,36 @@ export default function Profile() {
     }));
   };
 
+  const handleAvatarUpload = async (file?: File) => {
+    if (!file || !user) return;
+    setAvatarError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setAvatarError("Choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Image must be 5 MB or smaller.");
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+      const path = `${user.id}/avatar.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("profile-avatars").upload(path, file, {
+        upsert: true,
+        contentType: file.type,
+        cacheControl: "3600",
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+      setLocalProfile(prev => ({ ...prev, avatar_url: data.publicUrl }));
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : "Could not upload your photo. Please retry.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const handleSave = async () => {
     if (await updateProfile(localProfile)) setIsEditing(false);
   };
@@ -107,7 +140,7 @@ export default function Profile() {
               Edit Profile
             </Button>
           ) : (
-            <Button onClick={handleSave} variant="default" disabled={saving}>
+            <Button onClick={handleSave} variant="default" disabled={saving || uploadingAvatar}>
               <Save className="w-4 h-4" />
               {saving ? "Saving…" : "Save Changes"}
             </Button>
@@ -126,7 +159,14 @@ export default function Profile() {
                   {localProfile.avatar_url ? <img src={localProfile.avatar_url} alt="Your profile" className="w-full h-full rounded-full object-cover"/> : <User className="w-12 h-12 text-muted-foreground" />}
                 </div>
                 {isEditing && (
-                  <div className="min-w-0"><Label htmlFor="photo-url">Photo URL (HTTPS)</Label><Input id="photo-url" type="url" value={localProfile.avatar_url} onChange={e => setLocalProfile(prev => ({...prev,avatar_url:e.target.value}))}/></div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="avatar-file">Profile photo (JPG, PNG or WebP; max 5 MB)</Label>
+                    <Input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingAvatar} onChange={e => { void handleAvatarUpload(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+                    {uploadingAvatar && <p role="status" className="text-sm text-muted-foreground">Uploading photo…</p>}
+                    {avatarError && <p role="alert" className="text-sm text-destructive">{avatarError}</p>}
+                    <Label htmlFor="photo-url">Or use an existing HTTPS photo URL</Label>
+                    <Input id="photo-url" type="url" value={localProfile.avatar_url} onChange={e => setLocalProfile(prev => ({...prev,avatar_url:e.target.value}))}/>
+                  </div>
                 )}
               </div>
               
