@@ -19,24 +19,17 @@ export default function Connections() {
   const [actionError, setActionError] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!authLoading && !user) navigate("/");
-  }, [authLoading, user, navigate]);
-
-  const relatedIds = useMemo(() => {
-    if (!user) return [];
-    return [...new Set(connections.map((item) => item.requester_id === user.id ? item.recipient_id : item.requester_id))];
-  }, [connections, user]);
+  useEffect(() => { if (!authLoading && !user) navigate("/"); }, [authLoading, user, navigate]);
+  const relatedIds = useMemo(() => !user ? [] : [...new Set(connections.map((item) => item.requester_id === user.id ? item.recipient_id : item.requester_id))], [connections, user]);
 
   useEffect(() => {
     let active = true;
     if (!user || relatedIds.length === 0) { setProfiles({}); return; }
-    supabase.from("profiles").select("id,full_name,avatar_url,bio").in("id", relatedIds)
-      .then(({ data, error: profileError }) => {
-        if (!active) return;
-        if (profileError) { setActionError("Could not load connection profiles. Please retry."); return; }
-        setProfiles(Object.fromEntries((data || []).map((profile) => [profile.id, profile])));
-      });
+    supabase.from("profiles").select("id,full_name,avatar_url,bio").in("id", relatedIds).then(({ data, error: profileError }) => {
+      if (!active) return;
+      if (profileError) { setActionError("Could not load connection profiles. Please retry."); return; }
+      setProfiles(Object.fromEntries((data || []).map((profile) => [profile.id, profile])));
+    });
     return () => { active = false; };
   }, [user, relatedIds]);
 
@@ -46,14 +39,12 @@ export default function Connections() {
   const incoming = connections.filter((item) => item.recipient_id === user.id && item.status === "pending");
   const outgoing = connections.filter((item) => item.requester_id === user.id && item.status === "pending");
   const accepted = connections.filter((item) => item.status === "accepted");
-
   const update = async (partnerId: string, status: "accepted" | "declined") => {
     setBusyId(partnerId); setActionError("");
     try { await act(partnerId, status); }
     catch (err) { setActionError(err instanceof Error ? err.message : "Could not update this request."); }
     finally { setBusyId(null); }
   };
-
   const personName = (id: string) => profiles[id]?.full_name || "SkillSwap member";
   const personCard = (id: string, description: string, controls?: React.ReactNode) => (
     <Card key={id} className="border-border/70"><CardContent className="flex flex-wrap items-center gap-4 p-4">
@@ -67,7 +58,7 @@ export default function Connections() {
     <div className="mb-8 flex items-center gap-3"><div className="rounded-xl bg-primary/10 p-3"><Inbox className="h-6 w-6 text-primary" /></div><div><h1 className="text-3xl font-bold">Connections</h1><p className="text-muted-foreground">Manage skill-exchange invitations and your accepted contacts.</p></div></div>
     {(error || actionError) && <div role="alert" className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm">{actionError || "Could not load your requests."} <Button variant="link" onClick={() => { setActionError(""); void refetch(); }}>Retry</Button></div>}
     <section className="mb-8 space-y-3"><h2 className="flex items-center gap-2 text-xl font-semibold"><Inbox className="h-5 w-5" /> Received requests <span className="text-sm text-muted-foreground">({incoming.length})</span></h2>
-      {incoming.length ? incoming.map((item) => personCard(item.requester_id, "Wants to exchange skills with you", <div className="flex gap-2"><Button size="sm" disabled={busyId === item.requester_id} onClick={() => void update(item.requester_id, "accepted")}><Check className="mr-1 h-4 w-4" />Accept</Button><Button size="sm" variant="outline" disabled={busyId === item.requester_id} onClick={() => void update(item.requester_id, "declined")}><X className="mr-1 h-4 w-4" />Decline</Button></div>))}
+      {incoming.length ? incoming.map((item) => personCard(item.requester_id, "Wants to exchange skills with you", <div className="flex gap-2"><Button size="sm" disabled={busyId === item.requester_id} onClick={() => void update(item.requester_id, "accepted")}><Check className="mr-1 h-4 w-4" />Accept</Button><Button size="sm" variant="outline" disabled={busyId === item.requester_id} onClick={() => void update(item.requester_id, "declined")}><X className="mr-1 h-4 w-4" />Decline</Button></div>))
       : <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">No new requests. Keep your skills updated to find a good match.</p>}
     </section>
     <section className="mb-8 space-y-3"><h2 className="flex items-center gap-2 text-xl font-semibold"><Clock3 className="h-5 w-5" /> Sent requests <span className="text-sm text-muted-foreground">({outgoing.length})</span></h2>
