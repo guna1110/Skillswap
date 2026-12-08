@@ -13,8 +13,9 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 3. Run `bun run dev`. Run `bun test`, `bun run lint` and `bun run build`.
 4. Apply every SQL migration in `drizzle/migrations` to the intended Supabase project in order. GitHub sync does not apply database migrations or deploy functions.
 
-## Features and authorization
-- Email sign-up/sign-in, editable profile, separate teach/learn skills, skill matching and discovery.
+## Features
+- Email sign-up/sign-in and email-based password recovery with a reset-password screen.
+- Editable profile, separate teach/learn skills, skill matching and discovery.
 - Consent-gated connection requests with a dedicated inbox to accept or decline received requests, view outgoing requests and see accepted contacts.
 - Chat is restricted to accepted connections and sender consent. Messages are stored in the database over encrypted transport, **not end-to-end encrypted**; no automatic retention/deletion is configured.
 - Discovery returns first-name display identity and skill tags, 24 people per page. Matching requires complementary skills in both directions; exact tags score 1, curated related tags score 0.8.
@@ -22,6 +23,7 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 
 ## Verified fixes
 - Sign-up selects the correct auth tab.
+- Password recovery sends a Supabase recovery email and updates the password through the authenticated recovery session.
 - Profile saving is transactional and retains edits on failure.
 - Public skill reads and anonymous unrestricted discovery are removed.
 - New signup profile creation trigger is installed; existing user rows are not modified.
@@ -29,22 +31,22 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Fake community statistics removed; profile photo uses HTTPS URL rather than pretending to upload.
 - Video UI truthfully reports unavailable and does not request camera access or create call records.
 - Mobile navigation, accessible labels, loading/error states and low-contrast button text improved.
-- Connection inbox is now present in the app. A migration adds profile visibility only for the two participants in a pending request, so recipients can identify the requester without opening profiles to unrelated users.
+- Connection inbox is available. Migration 0001 lets only participants in a pending request identify each other.
 
 ## Remaining blockers
-- **Apply migration 0001** to the Supabase project before using the inbox; the UI cannot grant itself database permissions.
-- Password recovery UI is not implemented.
+- Apply migrations 0000 and 0001 to the Supabase project before using connection inbox. GitHub commits do not apply database changes.
+- Confirm Supabase Auth redirect allow-list includes the exact app URL and `/reset-password`, and test email delivery and recovery links.
 - No WebRTC signaling, TURN service, remote peer connectivity, recording, adaptive bitrate or reconnection implementation. Video remains unavailable.
 - No typing indicators, push notifications, end-to-end encryption, scheduled message expiry, automated moderation, moderator interface or suspension workflow. Reports store data for owner review only.
 - No file upload; HTTPS photo URLs only. External photo hosts may track viewers.
 - Discovery is capped at offset 2,400; scalable server-side matching, rate-limited discovery and cursor pagination remain work.
-- Email confirmation is enabled; owner must verify mail delivery and allowed site/redirect URLs in Supabase Auth settings.
 - Legacy match-skills function is no longer called by the app; remove or protect its public endpoint before publication.
 - Run a fresh security scan and complete real two-account authorization, request, chat and mobile tests before public launch.
 
 ## Test checklist
 - [ ] Apply migrations 0000 and 0001 to the intended Supabase environment.
 - [ ] Register two dedicated test accounts; confirm email and profile creation.
+- [ ] Test password recovery email, redirect, and password update.
 - [ ] Test request → inbox → accept/decline using two separate browsers.
 - [ ] Verify requester cannot self-accept and unrelated users cannot view pending-request profiles.
 - [ ] Verify accepted chat in both directions and read receipts.
