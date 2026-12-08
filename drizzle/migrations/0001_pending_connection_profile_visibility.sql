@@ -1,4 +1,6 @@
 -- Allow a request recipient to identify the person who invited them.
+-- Safe to re-run if this policy was applied manually before migration tracking was updated.
+DROP POLICY IF EXISTS pending_connection_profiles ON public.profiles;
 -- This does not expose profiles to anonymous users or unrelated authenticated users.
 CREATE POLICY pending_connection_profiles ON public.profiles
 FOR SELECT TO authenticated
