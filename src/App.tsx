@@ -9,31 +9,23 @@ import Profile from "./pages/Profile";
 import Matches from "./pages/Matches";
 import Search from "./pages/Search";
 import Connections from "./pages/Connections";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <AuthProvider>
-        <BrowserRouter>
-          <main>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/matches" element={<Matches />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/connections" element={<Connections />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          </main>
-        </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
+    <TooltipProvider><Toaster /><Sonner /><AuthProvider><BrowserRouter><main>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/matches" element={<Matches />} />
+        <Route path="/search" element={<Search />} />
+        <Route path="/connections" element={<Connections />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </main></BrowserRouter></AuthProvider></TooltipProvider>
   </QueryClientProvider>
 );
-
 export default App;
