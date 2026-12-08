@@ -36,8 +36,9 @@ export function useMatches() {
           const match = matchSkills(teach, learn, other.teach_skills || [], other.learn_skills || []);
           if (match) result.push({ id: other.id, full_name: other.full_name, bio: null, avatar_url: null, teachSkills: other.teach_skills || [], learnSkills: other.learn_skills || [], ...match });
         }
-        const perfect = result.filter(m => m.matchType === 'perfect');
-        if (active) { setMatches((perfect.length ? perfect : result).sort((a,b) => b.matchScore-a.matchScore)); setHasMore((data?.length || 0) === 24 && page < 100); }
+        // Keep related exchanges visible; rank exact mutual matches above related matches.
+        result.sort((a, b) => Number(b.matchType === 'perfect') - Number(a.matchType === 'perfect') || b.matchScore - a.matchScore);
+        if (active) { setMatches(result); setHasMore((data?.length || 0) === 24 && page < 100); }
       } catch (err) { if (active) setError(err instanceof Error ? err.message : 'Could not load matches. Please retry.'); }
       finally { if (active) setLoading(false); }
     })();
