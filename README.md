@@ -16,9 +16,9 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 ## Features
 - Email sign-up/sign-in and email-based password recovery with a reset-password screen.
 - Editable profile, separate teach/learn skills, skill matching and discovery.
-- Consent-gated connection requests with a dedicated inbox to accept or decline received requests, view outgoing requests and see accepted contacts.
+- Consent-gated connection requests with a dedicated inbox to accept or decline received requests, view outgoing requests and see accepted contacts. Accepted contacts can start chat directly from the inbox.
 - Chat is restricted to accepted connections and sender consent. Messages are stored in the database over encrypted transport, **not end-to-end encrypted**; no automatic retention/deletion is configured.
-- Discovery returns first-name display identity and skill tags, 24 people per page. Matching requires complementary skills in both directions; exact tags score 1, curated related tags score 0.8.
+- Discovery returns first-name display identity and skill tags, 24 people per page. Matching requires complementary skills in both directions; exact tags score 1, curated related tags score 0.8. Exact matches are ranked first while related two-way matches remain visible.
 - Messaging is limited to 2,000 characters and 30 messages per minute. Database authorization is independent of frontend buttons.
 
 ## Verified fixes
@@ -31,7 +31,8 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Fake community statistics removed; profile photo uses HTTPS URL rather than pretending to upload.
 - Video UI truthfully reports unavailable and does not request camera access or create call records.
 - Mobile navigation, accessible labels, loading/error states and low-contrast button text improved.
-- Connection inbox is available. Migration 0001 lets only participants in a pending request identify each other.
+- Connection inbox is available, with direct chat entry for accepted contacts and a communication-consent check. Migration 0001 lets only participants in a pending request identify each other.
+- Match results retain both exact and curated related two-way exchanges, with exact matches ranked first.
 
 ## Remaining blockers
 - Apply migrations 0000 and 0001 to the Supabase project before using connection inbox. GitHub commits do not apply database changes.
@@ -49,7 +50,7 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - [ ] Test password recovery email, redirect, and password update.
 - [ ] Test request → inbox → accept/decline using two separate browsers.
 - [ ] Verify requester cannot self-accept and unrelated users cannot view pending-request profiles.
-- [ ] Verify accepted chat in both directions and read receipts.
+- [ ] Verify accepted chat can be opened from Connections in both directions and read receipts work.
 - [ ] Verify unmatch/block and ensure closed connections cannot message.
 - [ ] Verify profile editing, search, matching, mobile navigation and accessibility.
 - [ ] Confirm auth mail delivery and redirect URLs; run a fresh security scan.
