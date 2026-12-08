@@ -31,11 +31,11 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Fake community statistics removed; profile photo uses HTTPS URL rather than pretending to upload.
 - Video UI truthfully reports unavailable and does not request camera access or create call records.
 - Mobile navigation, accessible labels, loading/error states and low-contrast button text improved.
-- Connection inbox is available, with direct chat entry for accepted contacts and a communication-consent check. Migration 0001 lets only participants in a pending request identify each other.
+- Connection inbox is available, with direct chat entry for accepted contacts, communication-consent checks, and a confirmed block action from chat. Migration 0001 lets only participants in a pending request identify each other.
 - Match results retain both exact and curated related two-way exchanges, with exact matches ranked first.
 
 ## Remaining blockers
-- Apply migrations 0000 and 0001 to the Supabase project before using connection inbox. GitHub commits do not apply database changes.
+- The connected Supabase database already contains the 0000 schema/security changes. Apply 0001 and 0002 to enable pending-request profile visibility and profile-avatar storage. GitHub commits do not apply database changes.
 - Confirm Supabase Auth redirect allow-list includes the exact app URL and `/reset-password`, and test email delivery and recovery links.
 - No WebRTC signaling, TURN service, remote peer connectivity, recording, adaptive bitrate or reconnection implementation. Video remains unavailable.
 - No typing indicators, push notifications, end-to-end encryption, scheduled message expiry, automated moderation, moderator interface or suspension workflow. Reports store data for owner review only.
@@ -45,7 +45,7 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Run a fresh security scan and complete real two-account authorization, request, chat and mobile tests before public launch.
 
 ## Test checklist
-- [ ] Apply migrations 0000, 0001 and 0002 to the intended Supabase environment.
+- [ ] Verify migration 0000 is present; apply migrations 0001 and 0002 to the intended Supabase environment if not already applied.
 - [ ] Register two dedicated test accounts; confirm email and profile creation.
 - [ ] Test password recovery email, redirect, and password update.
 - [ ] Test request → inbox → accept/decline using two separate browsers.
