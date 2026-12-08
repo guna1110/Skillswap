@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Check, Clock3, Inbox, MessageSquare, X } from "lucide-react";
+import { ChatInterface } from "@/components/ChatInterface";
+import { TermsModal } from "@/components/TermsModal";
 
 type PublicProfile = { id: string; full_name: string | null; avatar_url: string | null; bio: string | null };
 
@@ -17,10 +19,17 @@ export default function Connections() {
   const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
+  const [chatPartnerId, setChatPartnerId] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [pendingChatId, setPendingChatId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => { if (!authLoading && !user) navigate("/"); }, [authLoading, user, navigate]);
-  const relatedIds = useMemo(() => !user ? [] : [...new Set(connections.map((item) => item.requester_id === user.id ? item.recipient_id : item.requester_id))], [connections, user]);
+
+  const incoming = connections.filter((item) => item.recipient_id === user?.id && item.status === "pending");
+  const outgoing = connections.filter((item) => item.requester_id === user?.id && item.status === "pending");
+  const accepted = connections.filter((item) => item.status === "accepted");
+  const relatedIds = useMemo(() => !user ? [] : [...new Set(connections.map((item) => item.requester_id === user.id ? item.recipient_id : item.requester_id))], [connections, user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -31,19 +40,23 @@ export default function Connections() {
       setProfiles(Object.fromEntries((data || []).map((profile) => [profile.id, profile])));
     });
     return () => { active = false; };
-  }, [user, relatedIds]);
+  }, [user?.id, relatedIds]);
 
   if (authLoading || isLoading) return <div className="min-h-screen bg-background"><Navigation /><p className="p-8 text-center text-muted-foreground">Loading your connection requests…</p></div>;
   if (!user) return null;
 
-  const incoming = connections.filter((item) => item.recipient_id === user.id && item.status === "pending");
-  const outgoing = connections.filter((item) => item.requester_id === user.id && item.status === "pending");
-  const accepted = connections.filter((item) => item.status === "accepted");
   const update = async (partnerId: string, status: "accepted" | "declined") => {
     setBusyId(partnerId); setActionError("");
     try { await act(partnerId, status); }
     catch (err) { setActionError(err instanceof Error ? err.message : "Could not update this request."); }
     finally { setBusyId(null); }
+  };
+  const prepareChat = async (partnerId: string) => {
+    setActionError("");
+    const { data, error: consentError } = await supabase.from("terms_acceptance").select("id").eq("user_id", user.id).limit(1);
+    if (consentError) { setActionError("Could not verify communication consent. Please retry."); return; }
+    if (data?.length) setChatPartnerId(partnerId);
+    else { setPendingChatId(partnerId); setTermsOpen(true); }
   };
   const personName = (id: string) => profiles[id]?.full_name || "SkillSwap member";
   const personCard = (id: string, description: string, controls?: React.ReactNode) => (
@@ -65,7 +78,10 @@ export default function Connections() {
       {outgoing.length ? outgoing.map((item) => personCard(item.recipient_id, "Waiting for their response")) : <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">You have no pending outgoing requests.</p>}
     </section>
     <section className="space-y-3"><h2 className="flex items-center gap-2 text-xl font-semibold"><MessageSquare className="h-5 w-5" /> Accepted connections <span className="text-sm text-muted-foreground">({accepted.length})</span></h2>
-      {accepted.length ? accepted.map((item) => { const partnerId = item.requester_id === user.id ? item.recipient_id : item.requester_id; return personCard(partnerId, "You can now start a conversation", <Button size="sm" asChild><Link to="/matches"><MessageSquare className="mr-1 h-4 w-4" />Open matches</Link></Button>); }) : <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">Accepted contacts will appear here. <Link className="text-primary underline" to="/search">Discover people</Link></p>}
+      {accepted.length ? accepted.map((item) => { const partnerId = item.requester_id === user.id ? item.recipient_id : item.requester_id; return personCard(partnerId, "You can now start a conversation", <Button size="sm" onClick={() => void prepareChat(partnerId)}><MessageSquare className="mr-1 h-4 w-4" />Chat</Button>); }) : <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">Accepted contacts will appear here. <Link className="text-primary underline" to="/search">Discover people</Link></p>}
     </section>
-  </main></div>;
+  </main>
+  <TermsModal open={termsOpen} onClose={() => { setTermsOpen(false); setPendingChatId(null); }} onAccept={() => { setTermsOpen(false); setChatPartnerId(pendingChatId); setPendingChatId(null); }} />
+  {chatPartnerId && <ChatInterface open onClose={() => setChatPartnerId(null)} partnerId={chatPartnerId} partnerName={personName(chatPartnerId)} partnerSkills={{ teach: [], learn: [] }} onVideoCall={() => setActionError("Video calling is not available yet. Continue using chat.")} />}
+  </div>;
 }
