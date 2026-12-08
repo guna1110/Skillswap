@@ -16,6 +16,7 @@ export default function Profile() {
   const [localProfile, setLocalProfile] = useState({
     full_name: "",
     bio: "",
+    avatar_url: "",
     teachSkills: [] as string[],
     learnSkills: [] as string[]
   });
@@ -23,7 +24,7 @@ export default function Profile() {
   const [newLearnSkill, setNewLearnSkill] = useState("");
   
   const { user, loading: authLoading } = useAuth();
-  const { profile, loading, updateProfile } = useProfile();
+  const { profile, loading, saving, error, refetch, updateProfile } = useProfile();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function Profile() {
       setLocalProfile({
         full_name: profile.full_name || "",
         bio: profile.bio || "",
+        avatar_url: profile.avatar_url || "",
         teachSkills: [...profile.teachSkills],
         learnSkills: [...profile.learnSkills]
       });
@@ -59,7 +61,7 @@ export default function Profile() {
   }
 
   const addTeachSkill = () => {
-    if (newTeachSkill.trim() && !localProfile.teachSkills.includes(newTeachSkill.trim())) {
+    if (newTeachSkill.trim() && !localProfile.teachSkills.some(s => s.toLowerCase() === newTeachSkill.trim().toLowerCase())) {
       setLocalProfile(prev => ({
         ...prev,
         teachSkills: [...prev.teachSkills, newTeachSkill.trim()]
@@ -69,7 +71,7 @@ export default function Profile() {
   };
 
   const addLearnSkill = () => {
-    if (newLearnSkill.trim() && !localProfile.learnSkills.includes(newLearnSkill.trim())) {
+    if (newLearnSkill.trim() && !localProfile.learnSkills.some(s => s.toLowerCase() === newLearnSkill.trim().toLowerCase())) {
       setLocalProfile(prev => ({
         ...prev,
         learnSkills: [...prev.learnSkills, newLearnSkill.trim()]
@@ -87,8 +89,7 @@ export default function Profile() {
   };
 
   const handleSave = async () => {
-    await updateProfile(localProfile);
-    setIsEditing(false);
+    if (await updateProfile(localProfile)) setIsEditing(false);
   };
 
   return (
@@ -96,7 +97,8 @@ export default function Profile() {
       <Navigation />
       
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
+        {error && <p role="alert" className="text-destructive mb-4">{error} <Button variant="link" onClick={refetch}>Reload</Button></p>}
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-foreground">My Profile</h1>
           {!isEditing ? (
             <Button onClick={() => setIsEditing(true)} variant="outline">
@@ -104,9 +106,9 @@ export default function Profile() {
               Edit Profile
             </Button>
           ) : (
-            <Button onClick={handleSave} variant="default">
+            <Button onClick={handleSave} variant="default" disabled={saving}>
               <Save className="w-4 h-4" />
-              Save Changes
+              {saving ? "Saving…" : "Save Changes"}
             </Button>
           )}
         </div>
@@ -120,12 +122,10 @@ export default function Profile() {
             <CardContent className="space-y-6">
               <div className="flex items-center gap-6">
                 <div className="w-24 h-24 bg-card-accent rounded-full flex items-center justify-center border-2 border-primary/20">
-                  <User className="w-12 h-12 text-muted-foreground" />
+                  {localProfile.avatar_url ? <img src={localProfile.avatar_url} alt="Your profile" className="w-full h-full rounded-full object-cover"/> : <User className="w-12 h-12 text-muted-foreground" />}
                 </div>
                 {isEditing && (
-                  <Button variant="outline" size="sm">
-                    Upload Photo
-                  </Button>
+                  <div className="min-w-0"><Label htmlFor="photo-url">Photo URL (HTTPS)</Label><Input id="photo-url" type="url" value={localProfile.avatar_url} onChange={e => setLocalProfile(prev => ({...prev,avatar_url:e.target.value}))}/></div>
                 )}
               </div>
               

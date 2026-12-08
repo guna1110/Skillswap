@@ -40,7 +40,7 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div className="space-y-4">
-                <p className="text-2xl lg:text-3xl text-primary font-medium">
+                <p className="text-2xl lg:text-3xl text-foreground font-medium">
                   "Teach what you know. Learn what you love."
                 </p>
                 <p className="text-lg text-muted-foreground max-w-lg">
@@ -132,26 +132,6 @@ export default function LandingPage() {
                 </p>
               </CardContent>
             </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-20 px-4 bg-card-accent/30">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8 text-center">
-            <div className="space-y-2">
-              <div className="text-4xl font-bold text-primary">500+</div>
-              <div className="text-muted-foreground">Active Learners</div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-4xl font-bold text-primary">1,200+</div>
-              <div className="text-muted-foreground">Skills Shared</div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-4xl font-bold text-primary">250+</div>
-              <div className="text-muted-foreground">Successful Swaps</div>
-            </div>
           </div>
         </div>
       </section>

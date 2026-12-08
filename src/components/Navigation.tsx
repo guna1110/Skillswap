@@ -8,6 +8,7 @@ import { AuthModal } from "@/components/AuthModal";
 export function Navigation() {
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const [authTab, setAuthTab] = useState<"signin" | "signup">("signin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
@@ -25,34 +26,34 @@ export function Navigation() {
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <span className="text-primary-foreground font-bold text-sm">SS</span>
               </div>
-              <span className="font-bold text-xl text-foreground">Skill Swap</span>
+              <span className="font-bold text-base text-foreground">Skill Swap</span>
             </Link>
 
             {user ? (
               <>
-                <div className="hidden md:flex items-center space-x-6">
-                  <Link to="/matches" className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
+                <div className="flex items-center gap-1">
+                  <Link aria-label="Matches" to="/matches" className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
                     isActive('/matches') ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   }`}>
                     <Users className="w-4 h-4" />
-                    <span>Matches</span>
+                    <span className="hidden sm:inline">Matches</span>
                   </Link>
-                  <Link to="/search" className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
+                  <Link aria-label="Search" to="/search" className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
                     isActive('/search') ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   }`}>
                     <Search className="w-4 h-4" />
-                    <span>Search</span>
+                    <span className="hidden sm:inline">Search</span>
                   </Link>
                 </div>
 
-                <div className="flex items-center space-x-4">
-                  <Link to="/profile">
+                <div className="flex items-center gap-1">
+                  <Link to="/profile" aria-label="Profile">
                     <Button variant="outline" size="sm">
                       <User className="w-4 h-4" />
                       <span className="hidden sm:inline">Profile</span>
                     </Button>
                   </Link>
-                  <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                  <Button variant="ghost" size="sm" aria-label="Sign out" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4" />
                     <span className="hidden sm:inline">Sign Out</span>
                   </Button>
@@ -60,10 +61,10 @@ export function Navigation() {
               </>
             ) : (
               <div className="flex items-center space-x-3">
-                <Button variant="ghost" size="sm" onClick={() => setAuthModalOpen(true)}>
+                <Button variant="ghost" size="sm" onClick={() => {setAuthTab("signin");setAuthModalOpen(true);}}>
                   Sign In
                 </Button>
-                <Button variant="default" size="sm" onClick={() => setAuthModalOpen(true)}>
+                <Button variant="default" size="sm" onClick={() => {setAuthTab("signup");setAuthModalOpen(true);}}>
                   <UserPlus className="w-4 h-4" />
                   Sign Up
                 </Button>
@@ -72,7 +73,7 @@ export function Navigation() {
           </div>
         </div>
       </nav>
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
+      <AuthModal initialTab={authTab} open={authModalOpen} onOpenChange={setAuthModalOpen} />
     </>
   );
 }

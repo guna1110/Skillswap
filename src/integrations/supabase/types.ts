@@ -48,6 +48,46 @@ export type Database = {
         }
         Relationships: []
       }
+      connections: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connections_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string
@@ -181,6 +221,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      discover_users: {
+        Args: { p_offset?: number; p_query?: string; p_type?: string }
+        Returns: {
+          full_name: string
+          id: string
+          learn_skills: string[]
+          teach_skills: string[]
+        }[]
+      }
       get_users_for_matching: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -190,6 +239,19 @@ export type Database = {
           teach_skills: string[]
         }[]
       }
+      is_connected: { Args: { a: string; b: string }; Returns: boolean }
+      mutual_skills: { Args: { a: string; b: string }; Returns: boolean }
+      save_profile: {
+        Args: {
+          p_avatar: string
+          p_bio: string
+          p_learn: string[]
+          p_name: string
+          p_teach: string[]
+        }
+        Returns: undefined
+      }
+      skill_similarity: { Args: { a: string; b: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

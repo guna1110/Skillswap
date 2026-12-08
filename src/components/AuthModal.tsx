@@ -19,11 +19,12 @@ const signInSchema = z.object({
 })
 
 interface AuthModalProps {
+  initialTab?: "signin" | "signup"
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function AuthModal({ open, onOpenChange }: AuthModalProps) {
+export function AuthModal({ open, onOpenChange, initialTab = "signin" }: AuthModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const { signUp, signIn } = useAuth()
@@ -104,7 +105,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
           <DialogTitle>Welcome to Skill Swap</DialogTitle>
         </DialogHeader>
         
-        <Tabs defaultValue="signin" className="w-full">
+        <Tabs key={`${open}-${initialTab}`} defaultValue={initialTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="signin">Sign In</TabsTrigger>
             <TabsTrigger value="signup">Sign Up</TabsTrigger>

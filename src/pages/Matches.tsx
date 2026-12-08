@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { ProfileCard } from "@/components/ProfileCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 import { useMatches } from "@/hooks/useMatches";
 
 export default function Matches() {
   const { user, loading: authLoading } = useAuth();
-  const { matches, loading } = useMatches();
+  const { matches, loading, error, refetch, page, setPage, hasMore } = useMatches();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -36,6 +37,8 @@ export default function Matches() {
       <Navigation />
       
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {error && <p role="alert">{error} <Button onClick={refetch}>Retry</Button></p>}
+        <div className="flex gap-2 mb-4"><Button variant="outline" disabled={page===0} onClick={()=>setPage(page-1)}>Previous</Button><Button variant="outline" disabled={!hasMore} onClick={()=>setPage(page+1)}>Next people</Button></div>
         <h1 className="text-3xl font-bold text-foreground mb-8">Your Skill Matches</h1>
         
         {matches.length === 0 ? (
@@ -45,12 +48,12 @@ export default function Matches() {
               Add more skills to your profile to find more matches!<br />
               Remember: you need both skills to teach AND skills to learn to get matches.
             </p>
-            <button 
+            <Button 
               onClick={() => navigate('/profile')}
               className="bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors"
             >
               Update My Profile
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

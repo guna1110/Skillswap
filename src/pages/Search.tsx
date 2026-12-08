@@ -16,7 +16,7 @@ export default function Search() {
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   
   const { user, loading: authLoading } = useAuth();
-  const { users, loading, allSkills } = useSearch();
+  const { users, loading, error, refetch, page, setPage, hasMore, allSkills } = useSearch(searchQuery, selectedFilter);
   const navigate = useNavigate();
 
   // Move useMemo BEFORE any conditional returns
@@ -24,7 +24,7 @@ export default function Search() {
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
       // Text search in name, bio, or skills
-      const searchLower = searchQuery.toLowerCase();
+      const searchLower = searchQuery.trim().toLowerCase();
       const matchesSearch = !searchQuery || 
         user.full_name?.toLowerCase().includes(searchLower) ||
         user.bio?.toLowerCase().includes(searchLower) ||
@@ -95,6 +95,8 @@ export default function Search() {
       <Navigation />
       
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {error && <p role="alert">{error} <Button onClick={refetch}>Retry</Button></p>}
+        <div className="flex gap-2 mb-4"><Button variant="outline" disabled={page===0} onClick={()=>setPage(page-1)}>Previous</Button><Button variant="outline" disabled={!hasMore} onClick={()=>setPage(page+1)}>Next people</Button></div>
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
@@ -115,7 +117,8 @@ export default function Search() {
               <div className="relative">
                 <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
-                  placeholder="Search by name, skills, or interests..."
+                  aria-label="Search skills"
+                  placeholder="Search skills..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -161,14 +164,14 @@ export default function Search() {
                   <h3 className="text-sm font-medium text-foreground mb-3">Popular Skills</h3>
                   <div className="flex flex-wrap gap-2">
                     {allSkills.slice(0, 12).map((skill) => (
-                      <Badge
+                      <Button size="sm"
                         key={skill}
                         variant={selectedSkills.includes(skill) ? "default" : "outline"}
                         className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
                         onClick={() => toggleSkill(skill)}
                       >
                         {skill}
-                      </Badge>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -179,14 +182,14 @@ export default function Search() {
                   <h3 className="text-sm font-medium text-foreground mb-2">Selected Skills</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedSkills.map((skill) => (
-                      <Badge 
+                      <Button size="sm" 
                         key={skill} 
                         variant="default"
                         className="cursor-pointer"
                         onClick={() => toggleSkill(skill)}
                       >
                         {skill} ×
-                      </Badge>
+                      </Button>
                     ))}
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { VideoCallInterface } from "./VideoCallInterface";
 import { TermsModal } from "./TermsModal";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConnections } from "@/hooks/useConnections";
 
 interface ProfileCardProps {
   user: {
@@ -33,45 +34,33 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
   const [showChat, setShowChat] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
-  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'chat'|'video'|'request'>('chat');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const { connections, act, isLoading, error: connectionError } = useConnections();
+  const connection = connections.find(c => c.requester_id === user.id || c.recipient_id === user.id);
   const { full_name, bio, avatar_url, teachSkills, learnSkills } = user;
-
-  useEffect(() => {
-    checkTermsAcceptance();
-  }, [currentUser]);
-
-  const checkTermsAcceptance = async () => {
+  const runAction = async (action: 'request'|'accepted'|'declined'|'blocked') => {
+    setBusy(true); setError('');
+    try { await act(user.id, action); } catch (err) { setError(err instanceof Error ? err.message : 'Could not update connection. Please retry.'); }
+    finally { setBusy(false); }
+  };
+  const enter = async (action: 'chat'|'video'|'request') => {
     if (!currentUser) return;
-
-    const { data } = await supabase
-      .from('terms_acceptance')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .single();
-
-    setHasAcceptedTerms(!!data);
+    setPendingAction(action); setError(''); setBusy(true);
+    const { data, error } = await supabase.from('terms_acceptance').select('id').eq('user_id',currentUser.id).limit(1);
+    setBusy(false);
+    if (error) { setError('Could not check consent. Please retry.'); return; }
+    if (!data?.length) { setShowTerms(true); return; }
+    if (action === 'request') await runAction('request');
+    else if (action === 'video') setShowVideo(true);
+    else setShowChat(true);
   };
-
-  const handleChatClick = () => {
-    if (!hasAcceptedTerms) {
-      setShowTerms(true);
-    } else {
-      setShowChat(true);
-    }
-  };
-
-  const handleVideoClick = () => {
-    if (!hasAcceptedTerms) {
-      setShowTerms(true);
-    } else {
-      setShowVideo(true);
-    }
-  };
-
   const handleTermsAccept = () => {
-    setHasAcceptedTerms(true);
     setShowTerms(false);
-    setShowChat(true);
+    if (pendingAction === 'request') void runAction('request');
+    else if (pendingAction === 'video') setShowVideo(true);
+    else setShowChat(true);
   };
 
   return (
@@ -79,7 +68,7 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
       <Card className="bg-card border-primary/10 hover:shadow-lg transition-all duration-300 hover:border-primary/20">
         <CardContent className="p-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 bg-card-accent rounded-full flex items-center justify-center border-2 border-primary/20">
+            <div className="w-16 h-16 shrink-0 bg-card-accent rounded-full flex items-center justify-center border-2 border-primary/20">
               {avatar_url ? (
                 <img 
                   src={avatar_url} 
@@ -92,7 +81,7 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
             </div>
             
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lg text-foreground mb-1">{full_name}</h3>
+              <h3 className="font-semibold text-lg text-foreground mb-1 break-words">{full_name}</h3>
               <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{bio}</p>
               
               <div className="space-y-3">
@@ -139,29 +128,25 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
                     {matchType === 'perfect' ? '✨ Perfect Match' : '🔗 Related Skills'}
                   </div>
                   <div className="px-2 py-1 bg-primary/10 rounded-full">
-                    <span className="text-xs font-semibold text-primary">
+                    <span className="text-xs font-semibold text-foreground">
                       {matchScore}% Match
                     </span>
                   </div>
                 </div>
               </div>
               
-              <div className="flex gap-2">
-                <Button
-                  onClick={handleChatClick}
-                  className="flex-1 bg-accent hover:bg-accent/90 text-foreground"
-                >
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Chat
-                </Button>
-                <Button
-                  onClick={handleVideoClick}
-                  className="flex-1 bg-primary hover:bg-primary/90"
-                >
-                  <Video className="w-4 h-4 mr-2" />
-                  Video Call
-                </Button>
+              <div className="flex flex-wrap gap-2">
+                {!connection && <Button disabled={busy || isLoading || !!connectionError} onClick={() => void enter('request')}>{busy ? 'Connecting…' : 'Request connection'}</Button>}
+                {connection?.status === 'pending' && <p className="text-sm text-muted-foreground">Connection request pending</p>}
+                {connection?.status === 'accepted' && <>
+                  <Button disabled={busy} onClick={() => void enter('chat')}><MessageSquare className="w-4 h-4"/>Chat</Button>
+                  <Button variant="outline" disabled={busy} onClick={() => void enter('video')}><Video className="w-4 h-4"/>Video availability</Button>
+                  <Button variant="ghost" disabled={busy} onClick={() => void runAction('declined')}>Unmatch</Button>
+                  <Button variant="ghost" disabled={busy} onClick={() => void runAction('blocked')}>Block</Button>
+                </>}
+                {connection && ['declined','blocked'].includes(connection.status) && <p className="text-muted-foreground">Connection closed</p>}
               </div>
+              {(error || connectionError) && <p role="alert" className="text-sm text-destructive mt-2">{error || 'Could not load connection status.'}</p>}
             </div>
           )}
         </CardContent>
@@ -200,6 +185,7 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
       {showTerms && (
         <TermsModal
           open={showTerms}
+          onClose={() => setShowTerms(false)}
           onAccept={handleTermsAccept}
         />
       )}

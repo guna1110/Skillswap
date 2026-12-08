@@ -9,9 +9,10 @@ import { Sparkles } from 'lucide-react';
 interface TermsModalProps {
   open: boolean;
   onAccept: () => void;
+  onClose: () => void;
 }
 
-export function TermsModal({ open, onAccept }: TermsModalProps) {
+export function TermsModal({ open, onAccept, onClose }: TermsModalProps) {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -50,14 +51,14 @@ export function TermsModal({ open, onAccept }: TermsModalProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
+    <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <DialogContent className="sm:max-w-[500px] bg-background border-accent/20">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Sparkles className="w-6 h-6 text-accent" />
             Welcome to SkillSwap Communication
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground pt-4 space-y-3">
+          <DialogDescription asChild><div className="text-muted-foreground pt-4 space-y-3">
             <p className="font-semibold text-foreground">By using SkillSwap's chat and video features, you agree to:</p>
             <ul className="space-y-2 pl-4 list-disc">
               <li>Communicate respectfully and professionally</li>
@@ -66,14 +67,14 @@ export function TermsModal({ open, onAccept }: TermsModalProps) {
               <li>Understand that SkillSwap may monitor or moderate sessions for safety reasons</li>
               <li>Any misuse or harassment will result in permanent account suspension</li>
             </ul>
-          </DialogDescription>
+          </div></DialogDescription>
         </DialogHeader>
         
         <div className="flex items-center space-x-2 py-4">
           <Checkbox 
             id="terms" 
             checked={agreed}
-            onCheckedChange={(checked) => setAgreed(checked as boolean)}
+            onCheckedChange={(checked) => setAgreed(checked === true)}
           />
           <label
             htmlFor="terms"
@@ -84,6 +85,7 @@ export function TermsModal({ open, onAccept }: TermsModalProps) {
         </div>
 
         <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={loading}>Cancel</Button>
           <Button 
             onClick={handleAccept}
             disabled={!agreed || loading}

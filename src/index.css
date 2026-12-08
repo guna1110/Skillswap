@@ -68,3 +68,9 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 }
+@layer base {
+  html { overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}

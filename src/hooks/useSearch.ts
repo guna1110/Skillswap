@@ -1,78 +1,32 @@
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
-import { useAuth } from '@/contexts/AuthContext'
-import { useToast } from '@/hooks/use-toast'
-
-export interface SearchUser {
-  id: string
-  full_name: string | null
-  bio: string | null
-  avatar_url: string | null
-  teachSkills: string[]
-  learnSkills: string[]
-}
-
-export function useSearch() {
-  const { user } = useAuth()
-  const { toast } = useToast()
-  const [users, setUsers] = useState<SearchUser[]>([])
-  const [loading, setLoading] = useState(true)
-  const [allSkills, setAllSkills] = useState<string[]>([])
-
-  const fetchUsers = async () => {
-    if (!user) {
-      setLoading(false)
-      return
-    }
-
-    try {
-      // Use secure function that returns only basic profile info for matching
-      const { data: allUsers, error: usersError } = await supabase
-        .rpc('get_users_for_matching')
-
-      if (usersError) throw usersError
-
-      // Process users with their skills
-      const processedUsers: SearchUser[] = []
-      const skillsSet = new Set<string>()
-
-      allUsers?.forEach(userData => {
-        // Skip current user
-        if (userData.id === user.id) return
-
-        const teachSkills = userData.teach_skills || []
-        const learnSkills = userData.learn_skills || []
-
-        // Add skills to the skills set
-        teachSkills.forEach(skill => skillsSet.add(skill))
-        learnSkills.forEach(skill => skillsSet.add(skill))
-
-        processedUsers.push({
-          id: userData.id,
-          full_name: userData.full_name,
-          bio: null, // Basic profiles don't include bio for privacy
-          avatar_url: null, // Basic profiles don't include avatar for privacy
-          teachSkills,
-          learnSkills,
-        })
-      })
-
-      setUsers(processedUsers)
-      setAllSkills(Array.from(skillsSet).sort())
-    } catch (error: any) {
-      toast({
-        title: "Error loading users",
-        description: error.message,
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+export interface SearchUser { id: string; full_name: string | null; bio: string | null; avatar_url: string | null; teachSkills: string[]; learnSkills: string[]; }
+export function useSearch(query = '', type: 'all'|'teach'|'learn' = 'all') {
+  const { user } = useAuth();
+  const [users, setUsers] = useState<SearchUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const refetch = useCallback(() => setRevision(n => n+1), []);
+  useEffect(() => { setPage(0); }, [query, type]);
   useEffect(() => {
-    fetchUsers()
-  }, [user])
-
-  return { users, loading, allSkills, refetch: fetchUsers }
+    let active = true;
+    setUsers([]); setError('');
+    if (!user) { setLoading(false); return; }
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const { data, error: queryError } = await supabase.rpc('discover_users', { p_offset: page*24, p_query: query.trim(), p_type: type });
+        if (queryError) throw queryError;
+        if (active) { setUsers((data || []).map(p => ({ id:p.id, full_name:p.full_name, bio:null, avatar_url:null, teachSkills:p.teach_skills || [], learnSkills:p.learn_skills || [] }))); setHasMore((data?.length || 0) === 24 && page < 100); }
+      } catch (err) { if (active) setError(err instanceof Error ? err.message : 'Could not load people. Please retry.'); }
+      finally { if (active) setLoading(false); }
+    }, 250);
+    return () => { active=false; clearTimeout(timer); };
+  }, [user?.id, page, query, type, revision]);
+  const allSkills = [...new Set(users.flatMap(u => [...u.teachSkills,...u.learnSkills]))].sort();
+  return { users, loading, error, allSkills, refetch, page, setPage, hasMore };
 }
