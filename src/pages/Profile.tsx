@@ -9,6 +9,7 @@ import { Navigation } from "@/components/Navigation";
 import { SkillTag } from "@/components/SkillTag";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
+import { supabase } from "@/integrations/supabase/client";
 import { Plus, Edit2, Save, User } from "lucide-react";
 
 export default function Profile() {
