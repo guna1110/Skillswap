@@ -1,0 +1,36 @@
+name: Skillswap CI
+
+on:
+  push:
+    branches:
+      - main
+      - build/skillswap-security-and-production-readiness
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build production bundle
+        run: bun run build
+
+      - name: Run lint
+        run: bun run lint
+
+      - name: Run unit tests
+        run: bun test
