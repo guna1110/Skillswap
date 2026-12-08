@@ -11,11 +11,11 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 1. Install Bun and run `bun install`.
 2. Supply local `.env` values for `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`. These frontend values are public connection identifiers, not private credentials. Never put service keys or private tokens in VITE variables.
 3. Run `bun run dev`. Run `bun test`, `bun run lint` and `bun run build`.
-4. Apply every SQL migration in `drizzle/migrations` to the intended Supabase project in order. GitHub sync does not apply database migrations or deploy functions.
+4. Apply every SQL migration in `drizzle/migrations` to the intended Supabase project in order (0000, 0001, then 0002). GitHub sync does not apply database migrations or deploy functions.
 
 ## Features
 - Email sign-up/sign-in and email-based password recovery with a reset-password screen.
-- Editable profile, separate teach/learn skills, skill matching and discovery.
+- Editable profile, separate teach/learn skills, skill matching and discovery. Profile avatars can be uploaded as JPG, PNG or WebP (up to 5 MB) to an owner-scoped storage folder; avatar images are public by design.
 - Consent-gated connection requests with a dedicated inbox to accept or decline received requests, view outgoing requests and see accepted contacts. Accepted contacts can start chat directly from the inbox.
 - Chat is restricted to accepted connections and sender consent. Messages are stored in the database over encrypted transport, **not end-to-end encrypted**; no automatic retention/deletion is configured.
 - Discovery returns first-name display identity and skill tags, 24 people per page. Matching requires complementary skills in both directions; exact tags score 1, curated related tags score 0.8. Exact matches are ranked first while related two-way matches remain visible.
@@ -39,13 +39,13 @@ React 18, TypeScript, Vite, Tailwind and shadcn/Radix; Supabase/Lovable Cloud pr
 - Confirm Supabase Auth redirect allow-list includes the exact app URL and `/reset-password`, and test email delivery and recovery links.
 - No WebRTC signaling, TURN service, remote peer connectivity, recording, adaptive bitrate or reconnection implementation. Video remains unavailable.
 - No typing indicators, push notifications, end-to-end encryption, scheduled message expiry, automated moderation, moderator interface or suspension workflow. Reports store data for owner review only.
-- No file upload; HTTPS photo URLs only. External photo hosts may track viewers.
+- Profile avatar upload uses the public `profile-avatars` bucket; do not upload sensitive images. Existing external HTTPS photo URLs remain supported.
 - Discovery is capped at offset 2,400; scalable server-side matching, rate-limited discovery and cursor pagination remain work.
 - Legacy match-skills function is no longer called by the app; remove or protect its public endpoint before publication.
 - Run a fresh security scan and complete real two-account authorization, request, chat and mobile tests before public launch.
 
 ## Test checklist
-- [ ] Apply migrations 0000 and 0001 to the intended Supabase environment.
+- [ ] Apply migrations 0000, 0001 and 0002 to the intended Supabase environment.
 - [ ] Register two dedicated test accounts; confirm email and profile creation.
 - [ ] Test password recovery email, redirect, and password update.
 - [ ] Test request → inbox → accept/decline using two separate browsers.
