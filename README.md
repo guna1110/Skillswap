@@ -1,6 +1,13 @@
 # Skill Swap
 Teach what you know. Learn what you love.
 
+## Visual product sample
+
+![SkillSwap conceptual product preview](docs/assets/skillswap-showcase.svg)
+
+The graphic above is an illustrative product concept (not a live screenshot or evidence of a completed user flow). It shows the intended journey: add teach/learn skills → discover complementary two-way matches → send a connection request → connect and learn. The repository remains the source-code and project portfolio; it is not a hosted public website.
+
+
 Prepared: **2026-12-08**. Original project materials whose ownership is established are attributed to **Gunabala Kandhan**; exclusions and rights limitations appear in COPYRIGHT.md, LICENSE and IP_PROVENANCE.md. No government copyright registration is claimed.
 
 ## Deployment status
