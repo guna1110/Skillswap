@@ -10,6 +10,10 @@ The graphic above is an illustrative product concept (not a live screenshot or e
 
 Prepared: **2026-12-08**. Original project materials whose ownership is established are attributed to **Gunabala Kandhan**; exclusions and rights limitations appear in COPYRIGHT.md, LICENSE and IP_PROVENANCE.md. No government copyright registration is claimed.
 
+### User journey diagram
+
+![SkillSwap user journey](docs/assets/skillswap-journey.svg)
+
 ## Deployment status
 **Not ready for unrestricted public deployment.** GitHub is the source-code destination; this repository is not hosted as a public website. Real two-account tests and environment-specific database migration application remain owner tasks. Video calling is unavailable, not a functioning peer-to-peer service.
 
