@@ -47,6 +47,9 @@ export function ProfileCard({ user, showMatches, matchedSkills, matchScore, matc
   };
   const enter = async (action: 'chat'|'video'|'request') => {
     if (!currentUser) return;
+    // A connection invitation is not a chat session. Do not gate it behind
+    // communication terms; those are checked when the user starts chat/video.
+    if (action === 'request') { await runAction('request'); return; }
     setPendingAction(action); setError(''); setBusy(true);
     const { data, error } = await supabase.from('terms_acceptance').select('id').eq('user_id',currentUser.id).limit(1);
     setBusy(false);
